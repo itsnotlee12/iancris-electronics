@@ -54,7 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_email'] = $user_data['email'];
         $_SESSION['user_role'] = $user_data['role'];
         
-        echo json_encode(['success' => true, 'message' => 'Login successful']);
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Login successful',
+            'role' => $user_data['role'],
+            'redirect' => $user_data['role'] == 'admin' ? '../admin/index.php' : '../index.php'
+        ]);
         
     } else {
         // New user - register

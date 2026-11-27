@@ -244,7 +244,7 @@ require_once '../config/database.php';
 </style>
 
 <!-- Google Maps API -->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<?php echo htmlspecialchars($google_maps_api_key ?? ''); ?>" async defer></script>
 
 <script>
 let map;

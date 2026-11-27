@@ -132,8 +132,8 @@ require_once '../includes/nav.php';
                     </svg>
                 </div>
                 <h3 class="text-xl font-bold text-gray-900 mb-2 text-center">Phone</h3>
-                <a href="tel:+639123456789" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition">
-                    +63 912 345 6789
+                <a href="tel:+639672561040" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition">
+                    0967-256-1040
                 </a>
             </div>
 
@@ -145,7 +145,7 @@ require_once '../includes/nav.php';
                     </svg>
                 </div>
                 <h3 class="text-xl font-bold text-gray-900 mb-2 text-center">Facebook</h3>
-                <a href="https://facebook.com/iancriselectronics" target="_blank" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition">
+                <a href="https://www.facebook.com/iankriscctv?_rdc=1&_rdr#" target="_blank" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition">
                     @iancriselectronics
                 </a>
             </div>
@@ -158,8 +158,8 @@ require_once '../includes/nav.php';
                     </svg>
                 </div>
                 <h3 class="text-xl font-bold text-gray-900 mb-2 text-center">Email</h3>
-                <a href="mailto:info@iancriselectronics.com" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition break-all">
-                    info@iancriselectronics.com
+                <a href="mailto:vensvargas1984@gmail.com" class="block text-center text-base text-blue-600 hover:text-blue-700 font-medium transition break-all">
+                    vensvargas1984@gmail.com
                 </a>
             </div>
 
@@ -169,9 +169,7 @@ require_once '../includes/nav.php';
         <div class="text-center border-t-2 border-gray-200 pt-12">
             <h2 class="text-2xl font-bold text-gray-900 mb-6">Business Hours</h2>
             <div class="space-y-2 text-base text-gray-700 max-w-md mx-auto">
-                <p><span class="font-semibold">Monday - Friday:</span> 8:00 AM - 6:00 PM</p>
-                <p><span class="font-semibold">Saturday:</span> 9:00 AM - 5:00 PM</p>
-                <p><span class="font-semibold">Sunday:</span> Closed</p>
+                <p><span class="font-semibold">Monday - Sunday:</span> 8:00 AM - 8:00 PM</p>
             </div>
         </div>
     </div>

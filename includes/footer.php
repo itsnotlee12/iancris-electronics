@@ -4,7 +4,10 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <!-- Company Info -->
             <div>
-                <h3 class="text-white text-lg font-bold mb-4">IanCris Electronics</h3>
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="<?php echo $base_path; ?>uploads/logo/iancris-logo.png" alt="IanCris Electronics Logo" class="h-12 w-auto">
+                    <h3 class="text-white text-lg font-bold">IanCris Electronics</h3>
+                </div>
                 <p class="text-sm text-gray-400 mb-4">
                     Your trusted partner for CCTV and IT solutions. Professional installation and reliable service.
                 </p>
@@ -107,15 +110,7 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
     import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyCs39YGAPOkhVn7OughUIm-R1gfpINffBw",
-        authDomain: "iancris-electronics.firebaseapp.com",
-        projectId: "iancris-electronics",
-        storageBucket: "iancris-electronics.firebasestorage.app",
-        messagingSenderId: "1023774984228",
-        appId: "1:1023774984228:web:73cda64515649dd2fb30b1",
-        measurementId: "G-ZKCL13RTFD"
-    };
+    const firebaseConfig = window.IANCRIS_FIREBASE_CONFIG || {};
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);

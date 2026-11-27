@@ -1,9 +1,13 @@
 <?php
 session_start();
 
-// If already logged in, redirect
+// If already logged in, redirect based on role
 if (isset($_SESSION['user_id'])) {
-    header("Location: ../index.php");
+    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] == 'admin') {
+        header("Location: ../admin/index.php");
+    } else {
+        header("Location: ../index.php");
+    }
     exit();
 }
 
@@ -50,7 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
                 $_SESSION['user_email'] = $user['email'];
                 $_SESSION['user_role'] = $user['role'];
                 
-                header("Location: ../index.php");
+                // Redirect based on role
+                if ($user['role'] == 'admin') {
+                    $_SESSION['admin_logged_in'] = true;
+                    header("Location: ../admin/index.php");
+                } else {
+                    header("Location: ../index.php");
+                }
                 exit();
             } else {
                 $error = "Invalid email or password";
@@ -137,15 +147,7 @@ require_once '../includes/nav.php';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
-const firebaseConfig = {
-    apiKey: "AIzaSyCs39YGAPOkhVn7OughUIm-R1gfpINffBw",
-    authDomain: "iancris-electronics.firebaseapp.com",
-    projectId: "iancris-electronics",
-    storageBucket: "iancris-electronics.firebasestorage.app",
-    messagingSenderId: "1023774984228",
-    appId: "1:1023774984228:web:73cda64515649dd2fb30b1",
-    measurementId: "G-ZKCL13RTFD"
-};
+const firebaseConfig = window.IANCRIS_FIREBASE_CONFIG || {};
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -173,7 +175,7 @@ document.getElementById('googleSignInBtn').addEventListener('click', async () =>
         const data = await response.json();
         
         if (data.success) {
-            window.location.href = '../index.php';
+            window.location.href = data.redirect || '../index.php';
         } else {
             alert('Error: ' + data.error);
         }

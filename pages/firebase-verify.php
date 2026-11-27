@@ -63,18 +63,16 @@ require_once '../includes/nav.php';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
-const firebaseConfig = {
-    apiKey: "AIzaSyCs39YGAPOkhVn7OughUIm-R1gfpINffBw",
-    authDomain: "iancris-electronics.firebaseapp.com",
-    projectId: "iancris-electronics",
-    storageBucket: "iancris-electronics.firebasestorage.app",
-    messagingSenderId: "1023774984228",
-    appId: "1:1023774984228:web:73cda64515649dd2fb30b1",
-    measurementId: "G-ZKCL13RTFD"
-};
+const firebaseConfig = window.IANCRIS_FIREBASE_CONFIG || {};
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+// Action code settings for email verification redirect
+const actionCodeSettings = {
+    url: window.location.origin + '/pages/login.php?verified=1',
+    handleCodeInApp: false
+};
 
 const registrationData = <?php echo json_encode($reg_data); ?>;
 const statusDiv = document.getElementById('status');
@@ -95,10 +93,11 @@ window.addEventListener('load', async () => {
         
         console.log('✓ Firebase user created:', userCredential.user.uid);
         
-        // Send verification email through Firebase
-        await sendEmailVerification(userCredential.user);
+        // Send verification email through Firebase with action code settings
+        await sendEmailVerification(userCredential.user, actionCodeSettings);
         
         console.log('✓ Firebase verification email sent');
+        console.log('✓ Email will redirect to:', actionCodeSettings.url);
         
         // Update database with Firebase UID
         const updateResponse = await fetch('update-firebase-uid.php', {
@@ -126,38 +125,54 @@ window.addEventListener('load', async () => {
         
     } catch (error) {
         console.error('Firebase error:', error);
+        console.error('Error code:', error.code);
+        console.error('Error message:', error.message);
         
         let errorMessage = 'Failed to create account';
         let canRetry = true;
+        let suggestions = [];
         
         // Handle specific Firebase errors
         switch(error.code) {
             case 'auth/email-already-in-use':
-                errorMessage = 'This email is already registered in Firebase. Please login instead.';
+                errorMessage = 'This email is already registered in Firebase.';
+                suggestions.push('Try logging in instead');
                 canRetry = false;
                 break;
             case 'auth/invalid-email':
                 errorMessage = 'Invalid email address format';
+                suggestions.push('Check your email address');
                 break;
             case 'auth/operation-not-allowed':
-                errorMessage = 'Email/password sign-in is not enabled. Please contact support.';
+                errorMessage = '🔴 Email/password sign-in is DISABLED in Firebase Console!';
+                suggestions.push('Contact admin: Enable Authentication → Sign-in method → Email/Password');
                 canRetry = false;
                 break;
             case 'auth/weak-password':
                 errorMessage = 'Password is too weak. Use at least 6 characters.';
                 break;
+            case 'auth/network-request-failed':
+                errorMessage = 'Network error. Check your internet connection.';
+                suggestions.push('Try again in a moment');
+                break;
+            case 'auth/too-many-requests':
+                errorMessage = 'Too many requests. Please wait a moment.';
+                suggestions.push('Try again in 5 minutes');
+                break;
             default:
                 errorMessage = error.message;
+                suggestions.push('Contact support if this persists');
         }
         
         statusDiv.innerHTML = `
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
                 <p class="font-semibold">❌ Error</p>
                 <p class="text-sm mt-1">${errorMessage}</p>
+                ${suggestions.length > 0 ? `<p class="text-xs mt-2">💡 ${suggestions.join(', ')}</p>` : ''}
                 <div class="mt-3 space-x-2">
-                    ${canRetry ? '<button onclick="location.reload()" class="text-sm underline">Try Again</button>' : ''}
-                    <a href="register.php" class="text-sm underline">Back to Register</a>
-                    <a href="login.php" class="text-sm underline">Login</a>
+                    ${canRetry ? '<button onclick="location.reload()" class="text-sm underline hover:text-red-900">Try Again</button>' : ''}
+                    <a href="register.php" class="text-sm underline hover:text-red-900">Back to Register</a>
+                    <a href="login.php" class="text-sm underline hover:text-red-900">Login</a>
                 </div>
             </div>
         `;
@@ -170,13 +185,31 @@ resendBtn.addEventListener('click', async () => {
         resendBtn.disabled = true;
         resendBtn.textContent = '📤 Sending...';
         
-        if (auth.currentUser) {
-            await sendEmailVerification(auth.currentUser);
-            alert('✓ Verification email sent! Please check your Gmail.');
-            console.log('Verification email resent');
-        } else {
-            alert('Please refresh the page and try again.');
+        if (!auth.currentUser) {
+            alert('⚠️ Session expired. Please refresh the page and try again.');
+            location.reload();
+            return;
         }
+        
+        // Check if already verified
+        await auth.currentUser.reload();
+        if (auth.currentUser.emailVerified) {
+            alert('✓ Email already verified! Redirecting to login...');
+            window.location.href = 'login.php?verified=1';
+            return;
+        }
+        
+        await sendEmailVerification(auth.currentUser, actionCodeSettings);
+        
+        console.log('✓ Verification email resent');
+        
+        statusDiv.innerHTML = `
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                <p class="font-semibold text-center">✓ Email Resent!</p>
+                <p class="text-sm mt-1 text-center">Check your Gmail inbox and spam folder</p>
+                <p class="text-xs mt-2 text-center text-green-600">Sent at: ${new Date().toLocaleTimeString()}</p>
+            </div>
+        `;
         
         resendBtn.textContent = '📧 Resend Verification Email';
         resendBtn.disabled = false;

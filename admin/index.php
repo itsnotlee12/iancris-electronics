@@ -2,8 +2,8 @@
 session_start();
 
 // Check if admin is logged in
-if (!isset($_SESSION['admin_logged_in'])) {
-    header("Location: login.php");
+if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+    header("Location: ../pages/login.php");
     exit();
 }
 
@@ -84,7 +84,7 @@ if ($recent_result) {
         <!-- Sidebar -->
         <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 shadow-sm">
             <div class="p-6 border-b border-gray-200">
-                <h1 class="text-2xl font-bold text-gray-900">IanCris</h1>
+                <h1 class="text-2xl font-bold text-gray-900">IanKris</h1>
                 <p class="text-gray-500 text-sm mt-1">Admin Panel</p>
             </div>
             
@@ -149,15 +149,15 @@ if ($recent_result) {
                 <div class="flex items-center justify-between px-8 py-4">
                     <div>
                         <h2 class="text-2xl font-bold text-gray-900">Dashboard</h2>
-                        <p class="text-gray-600 text-sm mt-1">Welcome back, <?php echo htmlspecialchars($_SESSION['admin_name'] ?? 'Admin'); ?></p>
+                        <p class="text-gray-600 text-sm mt-1">Welcome back, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'Admin'); ?></p>
                     </div>
                     <div class="flex items-center gap-4">
                         <div class="text-right">
-                            <p class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($_SESSION['admin_name'] ?? 'Admin'); ?></p>
+                            <p class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($_SESSION['user_name'] ?? 'Admin'); ?></p>
                             <p class="text-xs text-gray-500">Administrator</p>
                         </div>
                         <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                            <?php echo strtoupper(substr($_SESSION['admin_name'] ?? 'A', 0, 1)); ?>
+                            <?php echo strtoupper(substr($_SESSION['user_name'] ?? 'A', 0, 1)); ?>
                         </div>
                     </div>
                 </div>

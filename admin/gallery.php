@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['admin_logged_in'])) {
-    header("Location: login.php");
+if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+    header("Location: ../pages/login.php");
     exit();
 }
 
@@ -155,7 +155,7 @@ $result = $conn->query($sql);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gallery Management</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=<?php echo htmlspecialchars($google_maps_api_key ?? ''); ?>"></script>
     <style>
         .sidebar-link.active {
             background-color: #EFF6FF;
@@ -345,7 +345,7 @@ $result = $conn->query($sql);
         <!-- Sidebar -->
         <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 shadow-sm">
             <div class="p-6 border-b border-gray-200">
-                <h1 class="text-2xl font-bold text-gray-900">IanCris</h1>
+                <h1 class="text-2xl font-bold text-gray-900">IanKris</h1>
                 <p class="text-gray-500 text-sm mt-1">Admin Panel</p>
             </div>
             
@@ -416,7 +416,7 @@ $result = $conn->query($sql);
                             + Add New
                         </button>
                         <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                            <?php echo strtoupper(substr($_SESSION['admin_name'] ?? 'A', 0, 1)); ?>
+                            <?php echo strtoupper(substr($_SESSION['user_name'] ?? 'A', 0, 1)); ?>
                         </div>
                     </div>
                 </div>
@@ -486,7 +486,7 @@ $result = $conn->query($sql);
                         </div>
                         <h3 class="text-xl font-bold text-gray-900">Add New Gallery Item</h3>
                     </div>
-                    <button onclick="closeModal('addModal')" class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                    <button type="button" class="close-modal-btn w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition" data-modal="addModal">
                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -531,7 +531,7 @@ $result = $conn->query($sql);
                         <button type="submit" name="add_gallery" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-xl hover:from-blue-700 hover:to-blue-800 transition font-semibold shadow-md hover:shadow-xl">
                             Add to Gallery
                         </button>
-                        <button type="button" onclick="closeModal('addModal')" class="flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg">
+                        <button type="button" class="close-modal-btn flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg" data-modal="addModal">
                             Cancel
                         </button>
                     </div>
@@ -553,7 +553,7 @@ $result = $conn->query($sql);
                         </div>
                         <h3 class="text-xl font-bold text-gray-900">Edit Gallery Item</h3>
                     </div>
-                    <button onclick="closeModal('editModal')" class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                    <button type="button" class="close-modal-btn w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition" data-modal="editModal">
                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -599,7 +599,7 @@ $result = $conn->query($sql);
                         <button type="submit" name="edit_gallery" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-xl hover:from-blue-700 hover:to-blue-800 transition font-semibold shadow-md hover:shadow-xl">
                             Update Gallery Item
                         </button>
-                        <button type="button" onclick="closeModal('editModal')" class="flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg">
+                        <button type="button" class="close-modal-btn flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg" data-modal="editModal">
                             Cancel
                         </button>
                     </div>
@@ -623,7 +623,7 @@ $result = $conn->query($sql);
                 <p class="text-sm text-red-600 mb-6">This action cannot be undone.</p>
                 
                 <div class="flex gap-3">
-                    <button onclick="closeModal('deleteModal')" class="flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg">
+                    <button type="button" class="close-modal-btn flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition font-semibold shadow-sm hover:shadow-lg" data-modal="deleteModal">
                         Cancel
                     </button>
                     <button onclick="executeDelete()" class="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white py-3 rounded-xl hover:from-red-700 hover:to-red-800 transition font-semibold shadow-md hover:shadow-xl">
@@ -639,6 +639,57 @@ $result = $conn->query($sql);
         let map;
         let marker;
         let currentModal = null;
+
+        // Define closeModal in global scope FIRST
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) {
+                console.error('Modal not found:', modalId);
+                return;
+            }
+            
+            modal.classList.add('closing');
+            
+            // Reset map when closing
+            if (modalId === 'addModal' || modalId === 'editModal') {
+                map = null;
+                marker = null;
+                currentModal = null;
+            }
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('closing');
+            }, 300);
+        }
+        
+        // Make functions globally available
+        window.closeModal = closeModal;
+
+        // Add event listeners to all close modal buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle all close-modal-btn buttons
+            document.querySelectorAll('.close-modal-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const modalId = this.getAttribute('data-modal');
+                    if (modalId) {
+                        closeModal(modalId);
+                    }
+                });
+            });
+            
+            // Handle escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const openModals = document.querySelectorAll('.modal:not(.hidden)');
+                    openModals.forEach(modal => {
+                        closeModal(modal.id);
+                    });
+                }
+            });
+        });
 
         // Toast notification system
         function showToast(message, type = 'success', title = null) {
@@ -724,23 +775,6 @@ $result = $conn->query($sql);
             if (deleteId) {
                 window.location.href = `?delete=${deleteId}`;
             }
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.classList.add('closing');
-            
-            // Reset map when closing
-            if (modalId === 'addModal' || modalId === 'editModal') {
-                map = null;
-                marker = null;
-                currentModal = null;
-            }
-            
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('closing');
-            }, 300);
         }
 
         // Close modal on outside click

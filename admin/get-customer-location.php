@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['admin_logged_in'])) {
+if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
     http_response_code(403);
     echo json_encode(['error' => 'Unauthorized']);
     exit();

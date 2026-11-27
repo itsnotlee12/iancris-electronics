@@ -420,4 +420,5 @@ if (searchInput) {
 }
 </script>
 
+<?php require_once '../includes/chatbot.php'; ?>
 <?php require_once '../includes/footer.php'; ?>

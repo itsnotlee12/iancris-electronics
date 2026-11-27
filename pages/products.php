@@ -197,10 +197,13 @@ if (!$result) {
         </div>
 
         <!-- Product Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <?php while ($product = $result->fetch_assoc()): ?>
                 <!-- Product Card -->
-                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col"
+                     data-created-at="<?php echo htmlspecialchars($product['created_at']); ?>"
+                     data-name="<?php echo htmlspecialchars($product['name']); ?>"
+                     data-category="<?php echo htmlspecialchars($product['category'] ?? ''); ?>">
                     <!-- Product Image -->
                     <div class="aspect-square bg-gray-50 overflow-hidden relative group">
                         <?php if ($product['image']): ?>
@@ -409,32 +412,34 @@ function initializeFilters() {
 
 function applyFilters() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
-    const selectedCategory = document.getElementById('categoryFilter').value.toLowerCase().trim();
+    const selectedCategory = document.getElementById('categoryFilter').value.trim();
     const sortBy = document.getElementById('sortFilter').value;
     
-    // Get all product cards - more specific selector
-    const productGrid = document.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-3.xl\\:grid-cols-4');
+    // Get product grid using ID
+    const productGrid = document.getElementById('productGrid');
     if (!productGrid) return;
     
-    const productCards = Array.from(productGrid.querySelectorAll(':scope > .bg-white.rounded-lg.border'));
+    const productCards = Array.from(productGrid.querySelectorAll(':scope > div[data-name]'));
     
     let visibleCount = 0;
     
     // Filter products
     productCards.forEach(card => {
-        // Get product data from the card
-        const nameElement = card.querySelector('h3');
-        const categoryElement = card.querySelector('.text-blue-600');
-        const descriptionElement = card.querySelector('.text-gray-600.line-clamp-2');
+        // Get product data from data attributes
+        const productName = (card.dataset.name || '').toLowerCase();
+        const productCategory = (card.dataset.category || '').trim();
         
-        const productName = nameElement ? nameElement.textContent.toLowerCase() : '';
-        const productCategory = categoryElement ? categoryElement.textContent.toLowerCase() : '';
+        // Get description from element
+        const descriptionElement = card.querySelector('p.text-sm.text-gray-600, p.text-gray-600');
         const productDescription = descriptionElement ? descriptionElement.textContent.toLowerCase() : '';
         
         // Check if product matches filters
         const matchesSearch = !searchTerm || 
                              productName.includes(searchTerm) || 
-                             productDescription.includes(searchTerm);
+                             productDescription.includes(searchTerm) ||
+                             productCategory.toLowerCase().includes(searchTerm);
+        
+        // Category filter - case-sensitive exact match
         const matchesCategory = !selectedCategory || productCategory === selectedCategory;
         
         // Show or hide card
@@ -473,12 +478,16 @@ function sortProducts(productCards, sortBy) {
             case 'name-desc':
                 return nameB.localeCompare(nameA);
             case 'oldest':
-                // Reverse order - return 1 to move b before a
-                return 1;
+                // Sort by created_at ascending (oldest first)
+                const dateA = new Date(a.dataset.createdAt);
+                const dateB = new Date(b.dataset.createdAt);
+                return dateA - dateB;
             case 'newest':
             default:
-                // Keep original order - return -1 to keep a before b
-                return -1;
+                // Sort by created_at descending (newest first)
+                const dateC = new Date(a.dataset.createdAt);
+                const dateD = new Date(b.dataset.createdAt);
+                return dateD - dateC;
         }
     });
     
@@ -801,4 +810,5 @@ document.getElementById('addToCartSuccessPopup')?.addEventListener('click', func
 });
 </script>
 
+<?php require_once '../includes/chatbot.php'; ?>
 <?php require_once '../includes/footer.php'; ?>

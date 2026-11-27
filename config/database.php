@@ -1,10 +1,25 @@
 <?php
+// Load local configuration if present
+$local_config_file = __DIR__ . '/config.local.php';
+$app_config = file_exists($local_config_file) ? require $local_config_file : [];
+
 // Attempt MySQL connection with retries and alternate ports
-$host = '127.0.0.1';
-$ports_to_try = [3306, 3307, 33060]; // common ports to try
-$username = 'root';
-$password = '';
-$database = 'iancris_electronics';
+$host = $app_config['db']['host'] ?? (getenv('DB_HOST') ?: '127.0.0.1');
+$ports_to_try = $app_config['db']['ports'] ?? [3306, 3307, 33060]; // common ports to try
+$username = $app_config['db']['username'] ?? (getenv('DB_USERNAME') ?: 'root');
+$password = $app_config['db']['password'] ?? (getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '');
+$database = $app_config['db']['database'] ?? (getenv('DB_DATABASE') ?: 'iancris_electronics');
+
+$firebase_config_data = $app_config['firebase'] ?? [
+    'apiKey' => getenv('FIREBASE_API_KEY') ?: 'YOUR_FIREBASE_API_KEY',
+    'authDomain' => getenv('FIREBASE_AUTH_DOMAIN') ?: 'iancris-electronics.firebaseapp.com',
+    'projectId' => getenv('FIREBASE_PROJECT_ID') ?: 'iancris-electronics',
+    'storageBucket' => getenv('FIREBASE_STORAGE_BUCKET') ?: 'iancris-electronics.firebasestorage.app',
+    'messagingSenderId' => getenv('FIREBASE_MESSAGING_SENDER_ID') ?: '',
+    'appId' => getenv('FIREBASE_APP_ID') ?: '',
+    'measurementId' => getenv('FIREBASE_MEASUREMENT_ID') ?: ''
+];
+$google_maps_api_key = $app_config['google_maps_api_key'] ?? (getenv('GOOGLE_MAPS_API_KEY') ?: 'YOUR_GOOGLE_MAPS_API_KEY');
 $connect_success = false;
 $last_error = '';
 
@@ -200,6 +215,9 @@ if (!$tables_exist || $tables_exist->num_rows == 0) {
     // Set joshuacalago649@gmail.com as admin
     $conn->query("UPDATE users SET role = 'admin' WHERE email = 'joshuacalago649@gmail.com'");
     
+    // Set audreyleesaludaga3@gmail.com as admin
+    $conn->query("UPDATE users SET role = 'admin' WHERE email = 'audreyleesaludaga3@gmail.com'");
+    
     // Create products table
     $sql = "CREATE TABLE products (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -329,6 +347,12 @@ if (!$tables_exist || $tables_exist->num_rows == 0) {
     $result = $conn->query("UPDATE users SET role = 'admin' WHERE email = 'joshuacalago649@gmail.com'");
     if ($result && $conn->affected_rows > 0) {
         log_debug("Updated joshuacalago649@gmail.com to admin role");
+    }
+    
+    // Make sure audreyleesaludaga3@gmail.com is admin if exists
+    $result = $conn->query("UPDATE users SET role = 'admin' WHERE email = 'audreyleesaludaga3@gmail.com'");
+    if ($result && $conn->affected_rows > 0) {
+        log_debug("Updated audreyleesaludaga3@gmail.com to admin role");
     }
     
     // REMOVE THIS LINE - Don't auto-verify users anymore

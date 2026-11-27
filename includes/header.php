@@ -18,6 +18,24 @@ if (session_status() === PHP_SESSION_NONE) {
     <link rel="apple-touch-icon" sizes="180x180" href="<?php echo $base_path ?? '../'; ?>apple-touch-icon.png">
     
     <script src="https://cdn.tailwindcss.com"></script>
+    <?php
+    if (!isset($firebase_config_data)) {
+        $local_cfg_path = __DIR__ . '/../config/config.local.php';
+        $local_cfg = file_exists($local_cfg_path) ? require $local_cfg_path : [];
+        $firebase_config_data = $local_cfg['firebase'] ?? [
+            'apiKey' => getenv('FIREBASE_API_KEY') ?: 'YOUR_FIREBASE_API_KEY',
+            'authDomain' => getenv('FIREBASE_AUTH_DOMAIN') ?: 'iancris-electronics.firebaseapp.com',
+            'projectId' => getenv('FIREBASE_PROJECT_ID') ?: 'iancris-electronics',
+            'storageBucket' => getenv('FIREBASE_STORAGE_BUCKET') ?: 'iancris-electronics.firebasestorage.app',
+            'messagingSenderId' => getenv('FIREBASE_MESSAGING_SENDER_ID') ?: '',
+            'appId' => getenv('FIREBASE_APP_ID') ?: '',
+            'measurementId' => getenv('FIREBASE_MEASUREMENT_ID') ?: ''
+        ];
+    }
+    ?>
+    <script>
+        window.IANCRIS_FIREBASE_CONFIG = <?php echo json_encode($firebase_config_data); ?>;
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">

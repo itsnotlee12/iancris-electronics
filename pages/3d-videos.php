@@ -554,4 +554,5 @@ function animateToRotation(video, targetRotation, sliderFill, angleText, duratio
 }
 </script>
 
+<?php require_once '../includes/chatbot.php'; ?>
 <?php require_once '../includes/footer.php'; ?>

@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment & Local Configuration Files
+.env
+.env.local
+.env.*.local
+config/config.local.php
+config/firebase-config.js
+
+# Archives & Compressed Files
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+# Logs & Debug Output
+*.log
+logs/*.log
+logs/
+
+# Local Testing & Maintenance Scripts
+test-db.php
+fix-mysql.bat
+start-mysql.bat
+
+# OS & Editor Generated Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

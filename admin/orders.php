@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['admin_logged_in'])) {
-    header("Location: login.php");
+if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+    header("Location: ../pages/login.php");
     exit();
 }
 
@@ -336,7 +336,7 @@ $result = $conn->query($sql);
         <!-- Sidebar -->
         <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 shadow-sm">
             <div class="p-6 border-b border-gray-200">
-                <h1 class="text-2xl font-bold text-gray-900">IanCris</h1>
+                <h1 class="text-2xl font-bold text-gray-900">IanKris</h1>
                 <p class="text-gray-500 text-sm mt-1">Admin Panel</p>
             </div>
             
@@ -407,11 +407,11 @@ $result = $conn->query($sql);
                     </div>
                     <div class="flex items-center gap-4">
                         <div class="text-right">
-                            <p class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($_SESSION['admin_name'] ?? 'Admin'); ?></p>
+                            <p class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($_SESSION['user_name'] ?? 'Admin'); ?></p>
                             <p class="text-xs text-gray-500">Administrator</p>
                         </div>
                         <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                            <?php echo strtoupper(substr($_SESSION['admin_name'] ?? 'A', 0, 1)); ?>
+                            <?php echo strtoupper(substr($_SESSION['user_name'] ?? 'A', 0, 1)); ?>
                         </div>
                     </div>
                 </div>
@@ -471,7 +471,7 @@ $result = $conn->query($sql);
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
                                     <?php while ($order = $result->fetch_assoc()): ?>
-                                    <tr class="hover:bg-gray-50 transition" data-order-id="<?php echo $order['id']; ?>" data-status="<?php echo $order['status']; ?>" data-customer="<?php echo strtolower($order['user_name']); ?>">
+                                    <tr class="hover:bg-gray-50 transition" data-order-id="<?php echo $order['id']; ?>" data-status="<?php echo $order['status']; ?>" data-customer="<?php echo strtolower($order['user_name']); ?>" data-created-at="<?php echo $order['created_at']; ?>">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#<?php echo $order['id']; ?></td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><?php echo htmlspecialchars($order['user_name']); ?></td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600"><?php echo htmlspecialchars($order['user_phone']); ?></td>
@@ -655,7 +655,7 @@ $result = $conn->query($sql);
         </div>
     </div>
 
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8" async defer></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=<?php echo htmlspecialchars($google_maps_api_key ?? ''); ?>" async defer></script>
 
     <script>
         const orderModal = document.getElementById('orderModal');
@@ -784,10 +784,13 @@ $result = $conn->query($sql);
         function filterOrders() {
             const searchTerm = searchInput.value.toLowerCase();
             const statusValue = statusFilter.value;
-            const rows = document.querySelectorAll('tbody tr');
+            const sortValue = sortFilter.value;
+            const tbody = document.querySelector('tbody');
+            const rows = Array.from(document.querySelectorAll('tbody tr'));
             let visibleCount = 0;
 
-            rows.forEach(row => {
+            // First filter the rows
+            const filteredRows = rows.filter(row => {
                 const orderId = row.dataset.orderId;
                 const status = row.dataset.status;
                 const customer = row.dataset.customer;
@@ -795,11 +798,39 @@ $result = $conn->query($sql);
                 const matchesSearch = orderId.includes(searchTerm) || customer.includes(searchTerm);
                 const matchesStatus = !statusValue || status === statusValue;
 
-                if (matchesSearch && matchesStatus) {
-                    row.style.display = '';
-                    visibleCount++;
-                } else {
-                    row.style.display = 'none';
+                return matchesSearch && matchesStatus;
+            });
+
+            // Then sort the filtered rows
+            filteredRows.sort((a, b) => {
+                switch(sortValue) {
+                    case 'oldest':
+                        // Sort by created_at ascending (oldest first)
+                        return new Date(a.dataset.createdAt) - new Date(b.dataset.createdAt);
+                    case 'name':
+                        // Sort by customer name alphabetically
+                        return a.dataset.customer.localeCompare(b.dataset.customer);
+                    case 'newest':
+                    default:
+                        // Sort by created_at descending (newest first)
+                        return new Date(b.dataset.createdAt) - new Date(a.dataset.createdAt);
+                }
+            });
+
+            // Hide all rows first
+            rows.forEach(row => row.style.display = 'none');
+
+            // Re-append sorted and filtered rows to tbody
+            filteredRows.forEach(row => {
+                tbody.appendChild(row);
+                row.style.display = '';
+                visibleCount++;
+            });
+
+            // Append hidden rows at the end (to maintain DOM structure)
+            rows.forEach(row => {
+                if (!filteredRows.includes(row)) {
+                    tbody.appendChild(row);
                 }
             });
 

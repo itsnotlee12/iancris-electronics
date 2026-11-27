@@ -174,7 +174,7 @@ require_once '../includes/nav.php';
         <div class="max-w-4xl mx-auto">
             <h1 class="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-tight mb-6 animate-slide-up">
                 <span class="text-blue-600 block italic" style="font-style: italic;">ABOUT</span>
-                <span class="text-black block">IANKRIS CCTV</span>
+                <span class="text-black block">IANKRIS ELECTRONICS</span>
             </h1>
             
             <p class="text-xl sm:text-2xl text-black font-medium animate-slide-up animate-delay-1">
@@ -275,7 +275,7 @@ expand their business.
             <!-- Stat 1 -->
             <div class="bg-white p-8 rounded-lg text-center stat-item shadow-lg">
                 <div class="text-5xl font-bold text-blue-600 mb-2 stat-number">
-                    <span class="counter" data-target="5">0</span>+
+                    <span class="counter" data-target="5">8</span>+
                 </div>
                 <p class="text-gray-900 font-bold text-lg mb-2">Years Experience</p>
                 <p class="text-gray-600 text-sm">Trusted expertise in the industry</p>
@@ -284,7 +284,7 @@ expand their business.
             <!-- Stat 2 -->
             <div class="bg-white p-8 rounded-lg text-center stat-item shadow-lg">
                 <div class="text-5xl font-bold text-blue-600 mb-2 stat-number animate-delay-1">
-                    <span class="counter" data-target="500">0</span>+
+                    <span class="counter" data-target="500">100</span>+
                 </div>
                 <p class="text-gray-900 font-bold text-lg mb-2">Happy Clients</p>
                 <p class="text-gray-600 text-sm">Satisfied customers nationwide</p>
@@ -302,7 +302,7 @@ expand their business.
             <!-- Stat 4 -->
             <div class="bg-white p-8 rounded-lg text-center stat-item shadow-lg">
                 <div class="text-5xl font-bold text-blue-600 mb-2 stat-number animate-delay-3">
-                    <span class="counter" data-target="100">0</span>%
+                    <span class="counter" data-target="100">98</span>%
                 </div>
                 <p class="text-gray-900 font-bold text-lg mb-2">Satisfaction Rate</p>
                 <p class="text-gray-600 text-sm">Quality guaranteed service</p>
@@ -450,4 +450,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<?php require_once '../includes/chatbot.php'; ?>
 <?php require_once '../includes/footer.php'; ?>

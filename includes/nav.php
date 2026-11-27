@@ -141,17 +141,6 @@ function getInitials($name) {
         
         <!-- Right Side -->
         <div class="hidden md:flex items-center space-x-4">
-            <!-- Admin Panel Button (only for admins) -->
-            <?php if ($is_admin): ?>
-                <a href="<?php echo $base_path; ?>admin/index.php" class="flex items-center space-x-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-lg hover:from-purple-700 hover:to-purple-800 transition font-medium text-sm shadow-md hover:shadow-lg">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                    <span>Admin Panel</span>
-                </a>
-            <?php endif; ?>
-            
             <!-- Cart Icon -->
             <a href="<?php echo $base_path; ?>pages/cart.php" class="relative">
                 <svg class="cart-icon w-6 h-6 text-gray-900 cursor-pointer hover:text-blue-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,6 +148,17 @@ function getInitials($name) {
                 </svg>
                 <span id="cart-count" class="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden font-bold">0</span>
             </a>
+
+            <!-- Back to Admin Button (only for admins) -->
+            <?php if ($is_admin): ?>
+                <a href="<?php echo $base_path; ?>admin/index.php" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition shadow-md hover:shadow-lg font-medium text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Admin Panel</span>
+                </a>
+            <?php endif; ?>
 
             <?php if ($is_logged_in): ?>
                 <div class="relative" id="user-menu">
@@ -239,17 +239,19 @@ function getInitials($name) {
         <a href="<?php echo $base_path; ?>pages/about.php" class="block py-2 text-gray-700 hover:text-blue-600">ABOUT</a>
         
         <?php if ($is_logged_in): ?>
+            <a href="<?php echo $base_path; ?>pages/dashboard.php" class="block py-2 text-gray-700 hover:text-blue-600">DASHBOARD</a>
+            
+            <!-- Back to Admin Button for Mobile (only for admins) -->
             <?php if ($is_admin): ?>
-                <!-- Admin Panel Link for Mobile -->
-                <a href="<?php echo $base_path; ?>admin/index.php" class="block py-3 px-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-semibold rounded-lg mt-2 mb-2 flex items-center space-x-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <a href="<?php echo $base_path; ?>admin/index.php" class="block py-2 text-blue-600 font-semibold hover:text-blue-700 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                    <span>ADMIN PANEL</span>
+                    ADMIN PANEL
                 </a>
             <?php endif; ?>
-            <a href="<?php echo $base_path; ?>pages/dashboard.php" class="block py-2 text-gray-700 hover:text-blue-600">DASHBOARD</a>
+            
             <a href="<?php echo $base_path; ?>logout.php" class="block py-2 text-red-600 hover:text-red-700">LOGOUT</a>
         <?php else: ?>
             <a href="<?php echo $base_path; ?>pages/login.php" class="block py-2 text-blue-600 font-medium">LOGIN</a>
@@ -265,15 +267,7 @@ function getInitials($name) {
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
     import { getAuth, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
     
-    const firebaseConfig = {
-        apiKey: "AIzaSyCs39YGAPOkhVn7OughUIm-R1gfpINffBw",
-        authDomain: "iancris-electronics.firebaseapp.com",
-        projectId: "iancris-electronics",
-        storageBucket: "iancris-electronics.firebasestorage.app",
-        messagingSenderId: "1023774984228",
-        appId: "1:1023774984228:web:73cda64515649dd2fb30b1",
-        measurementId: "G-ZKCL13RTFD"
-    };
+    const firebaseConfig = window.IANCRIS_FIREBASE_CONFIG || {};
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);

@@ -100,6 +100,13 @@ try {
         throw new Exception("Database prepare error: " . $conn->error);
     }
 
+    // Prepare stock update statement
+    $stock_stmt = $conn->prepare("UPDATE products SET stock = stock - ? WHERE id = ?");
+    if (!$stock_stmt) {
+        error_log("place-order.php: Prepare stock update failed: " . $conn->error);
+        throw new Exception("Database prepare error: " . $conn->error);
+    }
+
     foreach ($cart as $item) {
         $product_id = intval($item['id']);
         $product_name = trim($item['name']);
@@ -107,6 +114,7 @@ try {
         
         error_log("place-order.php: Adding item - ID: $product_id, Name: $product_name, Qty: $quantity");
         
+        // Insert order item
         $item_stmt->bind_param("iisi", $order_id, $product_id, $product_name, $quantity);
         
         if (!$item_stmt->execute()) {
@@ -114,7 +122,20 @@ try {
             echo json_encode(['success' => false, 'message' => 'Failed to add item: ' . $item_stmt->error]);
             exit();
         }
+
+        // Update product stock - CRITICAL: Reduce stock by ordered quantity
+        $stock_stmt->bind_param("ii", $quantity, $product_id);
+        
+        if (!$stock_stmt->execute()) {
+            error_log("place-order.php: Stock update failed for product $product_id: " . $stock_stmt->error);
+            echo json_encode(['success' => false, 'message' => 'Failed to update stock for product ID ' . $product_id]);
+            exit();
+        }
+        
+        error_log("place-order.php: Stock reduced by $quantity for product ID: $product_id");
     }
+
+    $stock_stmt->close();
 
     error_log("place-order.php: Order completed successfully");
     echo json_encode(['success' => true, 'order_id' => $order_id]);
